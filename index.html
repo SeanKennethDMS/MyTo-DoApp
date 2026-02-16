@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do - Mga Gawain</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;&amp;display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#f2f20d",
+              "accent-blue": "#1E3A8A",
+              "background-light": "#f8f8f5",
+              "background-dark": "#222110",
+              "neutral-soft": "#e5e7eb",
+            },
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75 rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .text-checkbox:checked + span {
+        text-decoration: line-through;
+        color: #9ca3af;
+      }
+
+      /* SVG Canvas for connectors */
+      #svg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .task-item {
+        position: relative;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col"
+  >
+    <svg id="svg-canvas"></svg>
+
+    <header
+      class="bg-white dark:bg-slate-900 border-b border-primary/20 sticky top-0 z-50"
+    >
+      <div
+        class="max-w-4xl mx-auto px-6 h-20 flex justify-between items-center"
+      >
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-bold text-accent-blue dark:text-blue-300">
+            Mga Gawain
+          </h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <button
+            class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <span class="material-icons text-slate-500">notifications</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-3xl mx-auto px-6 py-12 flex-1">
+      <section class="mb-12">
+        <div
+          class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800"
+        >
+          <h2
+            class="text-xl font-semibold mb-6 text-blue-800 dark:text-accent-blue"
+          >
+            Gawain for today
+          </h2>
+          <div class="flex flex-col md:flex-row gap-4">
+            <div class="relative flex-grow">
+              <span
+                class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                >edit_note</span
+              >
+              <input
+                id="inputTaskBox"
+                class="w-full pl-12 pr-4 py-4 rounded-lg border-2 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:ring-2 focus:ring-primary focus:border-primary transition-all text-lg"
+                placeholder="Ano ang gagawin mo..."
+                type="text"
+              />
+            </div>
+            <button
+              id="inputTaskBtn"
+              class="bg-accent-blue hover:brightness-95 active:scale-95 text-white font-bold px-8 py-4 rounded-lg shadow-lg flex items-center justify-center gap-2 transition-all"
+            >
+              <span class="material-icons">add</span>
+              Add Task
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="flex flex-wrap items-center justify-between mb-8 px-2">
+        <div class="flex gap-2">
+          <button
+            class="px-4 py-2 rounded-full bg-accent-blue text-white font-semibold text-sm"
+          >
+            All Tasks
+          </button>
+          <button
+            class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-medium text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Active
+          </button>
+          <button
+            class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-medium text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Completed
+          </button>
+        </div>
+        <p
+          id="taskRemainingCounter"
+          class="text-sm font-medium text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full mt-4 md:mt-0"
+        >
+          4 items remaining
+        </p>
+      </section>
+
+      <!-- Task List Container -->
+      <section id="taskListContainer" class="space-y-4">
+        <!-- Task items with IDs will be added here -->
+        <div
+          id="task-1"
+          class="task-item group bg-white dark:bg-slate-900 p-5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-4 hover:shadow-md transition-shadow"
+          data-task-id="1"
+        >
+          <input
+            class="w-6 h-6 rounded border-2 border-slate-300 dark:border-slate-700 text-primary focus:ring-primary cursor-pointer"
+            type="checkbox"
+          />
+          <div class="flex-grow">
+            <p class="text-lg font-medium text-slate-800 dark:text-slate-200">
+              Review project proposal for client
+            </p>
+            <div class="flex items-center gap-2 mt-1">
+              <span
+                class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                >Work</span
+              >
+              <span class="text-xs text-slate-400 flex items-center gap-1">
+                <span class="material-icons text-sm">schedule</span> Due today
+              </span>
+            </div>
+          </div>
+          <div
+            class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <button
+              class="p-2 text-slate-400 hover:text-blue-600 transition-colors"
+            >
+              <span class="material-icons text-xl">edit</span>
+            </button>
+            <button
+              class="p-2 text-slate-400 hover:text-red-500 transition-colors"
+            >
+              <span class="material-icons text-xl">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="task-2"
+          class="task-item group bg-white dark:bg-slate-900 p-5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center gap-4 hover:shadow-md transition-shadow"
+          data-task-id="2"
+        >
+          <input
+            class="w-6 h-6 rounded border-2 border-slate-300 dark:border-slate-700 text-primary focus:ring-primary cursor-pointer"
+            type="checkbox"
+          />
+          <div class="flex-grow">
+            <p class="text-lg font-medium text-slate-800 dark:text-slate-200">
+              Grocery shopping
+            </p>
+            <div class="flex items-center gap-2 mt-1">
+              <span
+                class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                >Personal</span
+              >
+            </div>
+          </div>
+          <div
+            class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <button
+              class="p-2 text-slate-400 hover:text-blue-600 transition-colors"
+            >
+              <span class="material-icons text-xl">edit</span>
+            </button>
+            <button
+              class="p-2 text-slate-400 hover:text-red-500 transition-colors"
+            >
+              <span class="material-icons text-xl">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Completed Task Item -->
+        <div
+          id="task-3"
+          class="task-item group bg-slate-50/50 dark:bg-slate-900/50 p-5 rounded-lg border border-slate-100 dark:border-slate-800 flex items-center gap-4"
+          data-task-id="3"
+        >
+          <input
+            checked=""
+            class="w-6 h-6 rounded border-2 border-primary text-primary focus:ring-primary cursor-pointer"
+            type="checkbox"
+          />
+          <div class="flex-grow">
+            <p class="text-lg font-medium text-slate-400 line-through">
+              Call mom for birthday
+            </p>
+            <div class="flex items-center gap-2 mt-1">
+              <span
+                class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500"
+                >Personal</span
+              >
+            </div>
+          </div>
+          <div class="flex items-center gap-2 opacity-100 transition-opacity">
+            <button
+              class="p-2 text-slate-400 hover:text-red-500 transition-colors"
+            >
+              <span class="material-icons text-xl">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          id="emptyState"
+          class="hidden flex-col items-center justify-center py-20 text-center"
+        >
+          <div class="w-48 h-48 mb-6 relative">
+            <div class="absolute inset-0 bg-primary/10 rounded-full"></div>
+            <img
+              class="w-32 h-32 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+              data-alt="Abstract checklist illustration with yellow accents"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgf468vplYKrxofXR2ZtJMQd-HyLmDyIFY7oBl-RtG9_KGwL4UFdZ7j-GlamhGN0FXBdoiKblHLXPwniIzr6T1XcBDjTbCyIA1dKh8mmFpHhuHgStE2oA0mQ81P7g6SfLmSsuBE4LaQazabguBqDggMO77KwldGCD7LLSGXEnsmnP_dJxflhI8NWd-oB67xf4aJSDevkDAzT400qFb0mmAh9WVk9vGv3wqq2lBtxrPqT_MbRvNjABiTj2eP2vB5NxCOzxRScjaCRg"
+            />
+          </div>
+          <h3 class="text-2xl font-bold text-blue-900 dark:text-blue-300">
+            No tasks yet!
+          </h3>
+          <p class="text-slate-500 mt-2">
+            Enjoy your day or start by adding something new.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer
+      class="py-12 border-t border-slate-200 dark:border-slate-800 text-center sticky"
+    >
+      <p class="text-slate-400 text-sm">
+        Made with Heart by Sean Kenneth © 2026
+      </p>
+    </footer>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
